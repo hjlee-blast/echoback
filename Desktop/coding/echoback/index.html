@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>코인 선물 물타기(평단가) 계산기 - 피니시</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Gmarket+Sans:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #2760d8;
+      --blue-light: #eef2fc;
+      --gray-bg: #f5f5f5;
+      --gray-border: #d5d7da;
+      --gray-medium: #a4a7ae;
+      --gray-dark: #717680;
+      --gray-sidebar: #d5d7da;
+      --disabled-bg: #e9eaeb;
+      --text: #252b37;
+      --black: #000000;
+      --white: #ffffff;
+      --radius-input: 12px;
+      --radius-btn: 8px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      color: var(--text);
+      background: var(--white);
+      min-width: 1280px;
+    }
+
+    /* ── NAV ── */
+    .nav {
+      background: var(--white);
+      height: 92px;
+      border-bottom: 1px solid var(--gray-border);
+      display: flex;
+      align-items: center;
+      padding: 0 80px;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .nav-logo-icon {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-logo-icon svg { width: 49px; height: 12px; }
+    .nav-logo-text {
+      font-family: 'Gmarket Sans', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--gray-dark);
+    }
+    .nav-logo-sub {
+      font-size: 16px;
+      color: var(--gray-dark);
+      font-weight: 590;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-left: auto;
+    }
+    .nav-link {
+      font-family: 'Gmarket Sans', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--text);
+      text-decoration: none;
+      padding: 14px 16px;
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .nav-link:hover { background: var(--gray-bg); }
+    .nav-link.active { font-weight: 700; }
+
+    /* ── TITLE BAR ── */
+    .title-bar {
+      background: var(--blue-light);
+      height: 85px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .title-bar h1 {
+      font-family: 'Gmarket Sans', sans-serif;
+      font-weight: 700;
+      font-size: 32px;
+      color: var(--black);
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .main-wrapper {
+      padding: 40px 80px;
+      display: flex;
+      gap: 40px;
+      align-items: flex-start;
+    }
+
+    /* Left ad sidebar */
+    .ad-sidebar {
+      flex: 0 0 140px;
+      min-height: 800px;
+      background: var(--gray-sidebar);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gray-medium);
+      font-size: 12px;
+      writing-mode: vertical-rl;
+      letter-spacing: 2px;
+    }
+
+    /* Content area */
+    .content-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* Ad banner top */
+    .ad-banner {
+      width: 100%;
+      height: 140px;
+      background: var(--gray-sidebar);
+      border-radius: 8px;
+      margin-bottom: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gray-medium);
+      font-size: 13px;
+    }
+
+    /* Two-column form + results */
+    .calculator-body {
+      display: flex;
+      gap: 40px;
+      align-items: flex-start;
+    }
+
+    /* ── LEFT FORM ── */
+    .form-col {
+      flex: 0 0 331px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Tab toggle */
+    .tab-group {
+      display: flex;
+      gap: 0;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px 8px 10px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--black);
+      position: relative;
+      font-family: inherit;
+    }
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--gray-border);
+      border-radius: 2px;
+    }
+    .tab-btn.active::after { background: var(--blue); }
+    .tab-btn.active { color: var(--black); }
+
+    /* Field group */
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label {
+      font-size: 14px;
+      color: var(--gray-medium);
+      font-weight: 400;
+    }
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .input-wrap {
+      flex: 1;
+      position: relative;
+    }
+    .input-suffix {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: var(--text);
+      pointer-events: none;
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      height: 46px;
+      background: var(--gray-bg);
+      border: 1px solid var(--gray-border);
+      border-radius: var(--radius-input);
+      padding: 0 16px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    input[type="text"]::placeholder,
+    input[type="number"]::placeholder {
+      color: var(--gray-medium);
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--blue);
+    }
+    input.has-suffix { padding-right: 60px; }
+
+    /* Select dropdown */
+    .select-wrap {
+      position: relative;
+      flex: 1;
+    }
+    .select-wrap select { cursor: pointer; }
+    .select-wrap::after {
+      content: '';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid var(--gray-medium);
+      pointer-events: none;
+    }
+
+    /* Refresh button */
+    .btn-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--blue);
+      border: none;
+      border-radius: var(--radius-input);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: opacity 0.15s;
+    }
+    .btn-icon:hover { opacity: 0.85; }
+    .btn-icon svg { width: 20px; height: 20px; }
+
+    /* Leverage */
+    .leverage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .leverage-value { color: var(--blue); }
+    .leverage-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--gray-medium);
+      margin-top: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 10px;
+      -webkit-appearance: none;
+      background: var(--gray-bg);
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--blue);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--blue);
+      cursor: pointer;
+      border: none;
+    }
+
+    /* Radio button */
+    .radio-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .radio-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 46px;
+      border: 1px solid var(--gray-border);
+      border-radius: var(--radius-input);
+      background: var(--white);
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 590;
+      color: var(--text);
+      transition: border-color 0.15s;
+      user-select: none;
+    }
+    .radio-btn.active {
+      border-color: var(--blue);
+    }
+    .radio-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid var(--gray-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .radio-btn.active .radio-dot {
+      border-color: var(--blue);
+    }
+    .radio-btn.active .radio-dot::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    /* Checkbox */
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--text);
+      user-select: none;
+    }
+    .checkbox-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid var(--gray-border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s;
+    }
+    .checkbox-row.checked .checkbox-icon {
+      border-color: var(--blue);
+      background: var(--blue);
+    }
+    .checkbox-row.checked .checkbox-icon::after {
+      content: '';
+      width: 10px;
+      height: 2px;
+      background: var(--white);
+      border-radius: 2px;
+      box-shadow: 0 0 0 0;
+    }
+
+    /* ── RIGHT COLUMN ── */
+    .results-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--black);
+      font-family: 'Inter', sans-serif;
+      margin-bottom: 8px;
+    }
+
+    /* DCA card */
+    .dca-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--gray-border);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .dca-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dca-card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+    .btn-delete {
+      background: var(--disabled-bg);
+      border: none;
+      border-radius: var(--radius-btn);
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 590;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-delete:hover { background: var(--gray-border); }
+
+    .dca-fields {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    /* Percent input with - prefix and % suffix */
+    .pct-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pct-input-row {
+      display: flex;
+      align-items: center;
+      height: 46px;
+      gap: 0;
+    }
+    .pct-minus {
+      font-size: 16px;
+      font-weight: 590;
+      color: var(--black);
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+    .pct-wrap {
+      flex: 1;
+      position: relative;
+    }
+    .pct-wrap input {
+      padding-right: 32px;
+    }
+    .pct-suffix {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      font-weight: 590;
+      color: var(--black);
+      pointer-events: none;
+    }
+
+    /* Read-only output fields */
+    .output-field { display: flex; flex-direction: column; gap: 6px; }
+    .output-box {
+      height: 46px;
+      background: var(--disabled-bg);
+      border: 1px solid var(--gray-border);
+      border-radius: var(--radius-input);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      font-size: 16px;
+      color: var(--gray-medium);
+    }
+    .output-box.has-value { color: var(--text); }
+
+    /* Add DCA button */
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue);
+      border: none;
+      border-radius: var(--radius-btn);
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 590;
+      color: var(--white);
+      cursor: pointer;
+      transition: opacity 0.15s;
+      align-self: flex-start;
+    }
+    .btn-add:hover { opacity: 0.85; }
+    .btn-add svg { width: 20px; height: 20px; }
+
+    /* Stop loss section */
+    .stoploss-section {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .stoploss-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--gray-bg);
+      padding: 40px 80px;
+      margin-top: 60px;
+    }
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .footer-logo-text {
+      font-family: 'Gmarket Sans', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--gray-dark);
+    }
+    .footer-logo-sub {
+      font-size: 16px;
+      color: var(--gray-dark);
+    }
+    .footer-info {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .footer-info a,
+    .footer-info span {
+      font-size: 14px;
+      color: var(--gray-dark);
+      text-decoration: none;
+    }
+    .footer-info a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVIGATION ── -->
+<nav class="nav">
+  <a href="/" class="nav-logo">
+    <!-- finisxh logo (3 letter shapes) -->
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 49 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="15" height="12" rx="2" fill="#a4a7ae"/>
+        <rect x="17" y="0" width="15" height="12" rx="2" fill="#a4a7ae"/>
+        <rect x="34" y="0" width="15" height="12" rx="2" fill="#a4a7ae"/>
+      </svg>
+    </div>
+    <span class="nav-logo-text">피니시</span>
+    <span class="nav-logo-sub">finisxh</span>
+  </a>
+  <div class="nav-links">
+    <a href="#" class="nav-link active">코인 선물 물타기(평단가) 계산기</a>
+    <a href="#" class="nav-link">메시지 알림 봇</a>
+  </div>
+</nav>
+
+<!-- ── TITLE BAR ── -->
+<div class="title-bar">
+  <h1>코인 선물 물타기(평단가) 계산기</h1>
+</div>
+
+<!-- ── MAIN ── -->
+<div class="main-wrapper">
+
+  <!-- Left ad sidebar -->
+  <div class="ad-sidebar">광고</div>
+
+  <!-- Content -->
+  <div class="content-area">
+
+    <!-- Top ad banner -->
+    <div class="ad-banner">광고 영역</div>
+
+    <!-- Calculator -->
+    <div class="calculator-body">
+
+      <!-- ── LEFT FORM ── -->
+      <div class="form-col">
+
+        <!-- 교차 / 격리 -->
+        <div class="tab-group">
+          <button class="tab-btn active" data-tab="cross" onclick="setTab(this,'cross')">교차</button>
+          <button class="tab-btn" data-tab="isolated" onclick="setTab(this,'isolated')">격리</button>
+        </div>
+
+        <!-- 코인 선택 -->
+        <div class="field-group">
+          <label class="field-label">코인선택</label>
+          <div class="select-wrap">
+            <select id="coin" onchange="calculate()">
+              <option value="">코인 선택</option>
+              <option value="BTC">BTC</option>
+              <option value="ETH">ETH</option>
+              <option value="SOL">SOL</option>
+              <option value="BNB">BNB</option>
+              <option value="XRP">XRP</option>
+              <option value="DOGE">DOGE</option>
+              <option value="ADA">ADA</option>
+              <option value="AVAX">AVAX</option>
+              <option value="DOT">DOT</option>
+              <option value="MATIC">MATIC</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 시장가 -->
+        <div class="field-group">
+          <label class="field-label">시장가</label>
+          <div class="field-row">
+            <div class="input-wrap">
+              <input type="number" id="marketPrice" placeholder="USDT" oninput="onMarketPriceChange()" />
+            </div>
+            <button class="btn-icon" title="시장가와 동일하게 적용" onclick="applyMarketPrice()">
+              <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 2.5C7.19 2.5 4.79 4.19 3.61 6.61L2.5 5.5v3.75h3.75L5.1 8.1C5.98 6.12 7.84 4.75 10 4.75c2.9 0 5.25 2.35 5.25 5.25S12.9 15.25 10 15.25c-1.99 0-3.73-1.1-4.64-2.75H3.1C4.15 15.38 6.89 17.5 10 17.5c4.14 0 7.5-3.36 7.5-7.5S14.14 2.5 10 2.5z" fill="white"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 내 증거금 -->
+        <div class="field-group">
+          <label class="field-label">내 증거금</label>
+          <div class="input-wrap">
+            <input type="number" id="margin" class="has-suffix" placeholder="USDT" oninput="calculate()" />
+            <span class="input-suffix">USDT</span>
+          </div>
+        </div>
+
+        <!-- 레버리지 -->
+        <div class="field-group">
+          <div class="leverage-header">
+            <span>레버리지</span>
+            <span class="leverage-value" id="leverageDisplay">1x</span>
+          </div>
+          <input type="range" id="leverage" min="1" max="300" value="1" oninput="onLeverageChange()" />
+          <div class="leverage-labels">
+            <span>1x</span>
+            <span>300x</span>
+          </div>
+        </div>
+
+        <!-- 롱 / 숏 -->
+        <div class="field-group">
+          <div class="radio-group">
+            <div class="radio-btn active" id="btn-long" onclick="setDirection('long')">
+              <div class="radio-dot"></div>
+              <span>롱</span>
+            </div>
+            <div class="radio-btn" id="btn-short" onclick="setDirection('short')">
+              <div class="radio-dot"></div>
+              <span>숏</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 진입가 -->
+        <div class="field-group">
+          <label class="field-label">진입가</label>
+          <div class="input-wrap">
+            <input type="number" id="entryPrice" class="has-suffix" placeholder="USDT" oninput="calculate()" />
+            <span class="input-suffix">USDT</span>
+          </div>
+          <div class="checkbox-row" id="sameAsMarket" onclick="toggleSameAsMarket()">
+            <div class="checkbox-icon"></div>
+            <span>시장가와 동일하게</span>
+          </div>
+        </div>
+
+        <!-- 코인 수량 / USDT 수량 -->
+        <div class="field-group">
+          <div class="radio-group">
+            <div class="radio-btn active" id="btn-coin-qty" onclick="setQtyType('coin')">
+              <div class="radio-dot"></div>
+              <span>코인 수량</span>
+            </div>
+            <div class="radio-btn" id="btn-usdt-qty" onclick="setQtyType('usdt')">
+              <div class="radio-dot"></div>
+              <span>USDT 수량</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 최초 진입 수량 -->
+        <div class="field-group">
+          <label class="field-label" id="initialQtyLabel">최초 진입 수량(레버리지가 적용된 수량으로 입력해주세요.)</label>
+          <div class="input-wrap">
+            <input type="number" id="initialQty" placeholder="코인수량 입력" oninput="calculate()" />
+          </div>
+        </div>
+
+      </div>
+      <!-- /form-col -->
+
+      <!-- ── RIGHT RESULTS ── -->
+      <div class="results-col">
+
+        <div class="section-title">분할 물타기</div>
+
+        <div id="dca-list"></div>
+
+        <button class="btn-add" onclick="addDCA()">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 4v12M4 10h12" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          물타기 추가
+        </button>
+
+        <!-- 손절 -->
+        <div class="stoploss-section">
+          <div class="dca-card">
+            <div class="dca-card-header">
+              <span class="dca-card-title" style="color: var(--text);">손절</span>
+            </div>
+            <div class="dca-fields" style="grid-template-columns: 1fr 1fr 1fr;">
+              <div class="pct-field">
+                <span class="field-label">물을 더이상 탈 수 없을 때 마이너스 몇 %일 때 손절할까요?</span>
+                <div class="pct-input-row">
+                  <span class="pct-minus">-</span>
+                  <div class="pct-wrap">
+                    <input type="number" id="stoplossPct" placeholder="숫자만 입력" oninput="calculate()" min="0" max="100" />
+                    <span class="pct-suffix">%</span>
+                  </div>
+                </div>
+              </div>
+              <div class="output-field">
+                <span class="field-label">손절할 때 평단가</span>
+                <div class="output-box" id="slAvgPrice">100,000 USDT</div>
+              </div>
+              <div class="output-field">
+                <span class="field-label">손실금</span>
+                <div class="output-box" id="slLoss">100,000 USDT</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- /results-col -->
+
+    </div>
+    <!-- /calculator-body -->
+  </div>
+  <!-- /content-area -->
+
+</div>
+<!-- /main-wrapper -->
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">
+    <svg width="49" height="12" viewBox="0 0 49 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="15" height="12" rx="2" fill="#a4a7ae"/>
+      <rect x="17" y="0" width="15" height="12" rx="2" fill="#a4a7ae"/>
+      <rect x="34" y="0" width="15" height="12" rx="2" fill="#a4a7ae"/>
+    </svg>
+    <span class="footer-logo-text">피니시</span>
+    <span class="footer-logo-sub">finisxh</span>
+  </div>
+  <div class="footer-info">
+    <a href="https://www.finisxh.com">www.finisxh.com</a>
+    <a href="mailto:goodchuck852@gmail.com">goodchuck852@gmail.com</a>
+    <span>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span>
+  </div>
+</footer>
+
+<script>
+  // ── State ──
+  let state = {
+    mode: 'cross',       // 'cross' | 'isolated'
+    direction: 'long',   // 'long' | 'short'
+    qtyType: 'coin',     // 'coin' | 'usdt'
+    sameAsMarket: false,
+    dcaList: [],         // [{id, pct, qty}]
+    nextId: 1,
+  };
+
+  // ── Init ──
+  addDCA();
+  addDCA();
+
+  // ── Tab (교차/격리) ──
+  function setTab(btn, mode) {
+    state.mode = mode;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    calculate();
+  }
+
+  // ── Direction (롱/숏) ──
+  function setDirection(dir) {
+    state.direction = dir;
+    document.getElementById('btn-long').classList.toggle('active', dir === 'long');
+    document.getElementById('btn-short').classList.toggle('active', dir === 'short');
+    calculate();
+  }
+
+  // ── Qty type ──
+  function setQtyType(type) {
+    state.qtyType = type;
+    document.getElementById('btn-coin-qty').classList.toggle('active', type === 'coin');
+    document.getElementById('btn-usdt-qty').classList.toggle('active', type === 'usdt');
+    const label = document.getElementById('initialQtyLabel');
+    const input = document.getElementById('initialQty');
+    if (type === 'usdt') {
+      label.textContent = '최초 진입 수량(USDT 기준)';
+      input.placeholder = 'USDT 수량 입력';
+    } else {
+      label.textContent = '최초 진입 수량(레버리지가 적용된 수량으로 입력해주세요.)';
+      input.placeholder = '코인수량 입력';
+    }
+    calculate();
+  }
+
+  // ── Market price ──
+  function onMarketPriceChange() {
+    if (state.sameAsMarket) {
+      document.getElementById('entryPrice').value = document.getElementById('marketPrice').value;
+    }
+    calculate();
+  }
+
+  function applyMarketPrice() {
+    const mp = document.getElementById('marketPrice').value;
+    if (mp) {
+      document.getElementById('entryPrice').value = mp;
+      state.sameAsMarket = true;
+      document.getElementById('sameAsMarket').classList.add('checked');
+    }
+    calculate();
+  }
+
+  function toggleSameAsMarket() {
+    state.sameAsMarket = !state.sameAsMarket;
+    document.getElementById('sameAsMarket').classList.toggle('checked', state.sameAsMarket);
+    if (state.sameAsMarket) {
+      document.getElementById('entryPrice').value = document.getElementById('marketPrice').value;
+    }
+    calculate();
+  }
+
+  // ── Leverage ──
+  function onLeverageChange() {
+    const val = document.getElementById('leverage').value;
+    document.getElementById('leverageDisplay').textContent = val + 'x';
+    calculate();
+  }
+
+  // ── DCA list ──
+  function addDCA() {
+    const id = state.nextId++;
+    state.dcaList.push({ id, pct: '', qty: '' });
+    renderDCAList();
+  }
+
+  function removeDCA(id) {
+    state.dcaList = state.dcaList.filter(d => d.id !== id);
+    state.dcaList.forEach((d, i) => { d._index = i; });
+    renderDCAList();
+    calculate();
+  }
+
+  function renderDCAList() {
+    const container = document.getElementById('dca-list');
+    container.innerHTML = '';
+    state.dcaList.forEach((dca, idx) => {
+      const card = document.createElement('div');
+      card.className = 'dca-card';
+      card.style.marginBottom = '16px';
+      card.innerHTML = `
+        <div class="dca-card-header">
+          <span class="dca-card-title">${idx + 1}번째 물타기</span>
+          <button class="btn-delete" onclick="removeDCA(${dca.id})">삭제</button>
+        </div>
+        <div class="dca-fields">
+          <div class="pct-field">
+            <span class="field-label">수익이 - 몇 %일 때 물을 탈까요?</span>
+            <div class="pct-input-row">
+              <span class="pct-minus">-</span>
+              <div class="pct-wrap">
+                <input type="number" id="dca-pct-${dca.id}" placeholder="" value="${dca.pct}"
+                  oninput="onDcaInput(${dca.id})" min="0" max="100" />
+                <span class="pct-suffix">%</span>
+              </div>
+            </div>
+          </div>
+          <div class="pct-field">
+            <span class="field-label">물타기 수량</span>
+            <input type="number" id="dca-qty-${dca.id}" placeholder="코인수량 입력" value="${dca.qty}"
+              oninput="onDcaInput(${dca.id})" />
+          </div>
+          <div class="output-field">
+            <span class="field-label">물탔을 때 평단가</span>
+            <div class="output-box" id="dca-avg-${dca.id}">—</div>
+          </div>
+          <div class="output-field">
+            <span class="field-label">물탔을 때 청산가</span>
+            <div class="output-box" id="dca-liq-${dca.id}">—</div>
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function onDcaInput(id) {
+    const dca = state.dcaList.find(d => d.id === id);
+    if (!dca) return;
+    dca.pct = document.getElementById(`dca-pct-${id}`).value;
+    dca.qty = document.getElementById(`dca-qty-${id}`).value;
+    calculate();
+  }
+
+  // ── Calculation ──
+  function calculate() {
+    const entryPrice = parseFloat(document.getElementById('entryPrice').value) || 0;
+    const leverage = parseInt(document.getElementById('leverage').value) || 1;
+    const margin = parseFloat(document.getElementById('margin').value) || 0;
+    const initialQtyRaw = parseFloat(document.getElementById('initialQty').value) || 0;
+    const isLong = state.direction === 'long';
+
+    // Convert initial qty to coin qty
+    let initialQty = initialQtyRaw;
+    if (state.qtyType === 'usdt' && entryPrice > 0) {
+      initialQty = initialQtyRaw / entryPrice;
+    }
+
+    // Running totals for DCA chain
+    let totalQty = initialQty;
+    let totalNotional = initialQty * entryPrice;
+
+    state.dcaList.forEach((dca, idx) => {
+      const pct = parseFloat(dca.pct) || 0;
+      const addQtyRaw = parseFloat(dca.qty) || 0;
+
+      let addQty = addQtyRaw;
+      if (state.qtyType === 'usdt' && entryPrice > 0) {
+        addQty = addQtyRaw / entryPrice; // approximate
+      }
+
+      const avgPriceEl = document.getElementById(`dca-avg-${dca.id}`);
+      const liqPriceEl = document.getElementById(`dca-liq-${dca.id}`);
+
+      if (!entryPrice || !addQty || !pct) {
+        if (avgPriceEl) { avgPriceEl.textContent = '—'; avgPriceEl.classList.remove('has-value'); }
+        if (liqPriceEl) { liqPriceEl.textContent = '—'; liqPriceEl.classList.remove('has-value'); }
+        return;
+      }
+
+      // Price when DCA triggers
+      const addPrice = isLong
+        ? entryPrice * (1 - pct / 100)
+        : entryPrice * (1 + pct / 100);
+
+      // New average price after this DCA
+      const newTotalQty = totalQty + addQty;
+      const newTotalNotional = totalNotional + addQty * addPrice;
+      const avgPrice = newTotalNotional / newTotalQty;
+
+      // Liquidation price estimate
+      const liqPrice = calcLiqPrice(avgPrice, leverage, isLong, state.mode, margin, newTotalQty);
+
+      // Update for next iteration
+      totalQty = newTotalQty;
+      totalNotional = newTotalNotional;
+
+      if (avgPriceEl) {
+        avgPriceEl.textContent = fmt(avgPrice) + ' USDT';
+        avgPriceEl.classList.add('has-value');
+      }
+      if (liqPriceEl) {
+        liqPriceEl.textContent = fmt(liqPrice) + ' USDT';
+        liqPriceEl.classList.add('has-value');
+      }
+    });
+
+    // Stop loss
+    const slPct = parseFloat(document.getElementById('stoplossPct').value) || 0;
+    const slAvgEl = document.getElementById('slAvgPrice');
+    const slLossEl = document.getElementById('slLoss');
+
+    if (entryPrice && slPct && totalQty > 0) {
+      const slAvgPrice = totalNotional / totalQty;
+      const lossPrice = isLong
+        ? slAvgPrice * (1 - slPct / 100)
+        : slAvgPrice * (1 + slPct / 100);
+      const lossAmt = totalQty * Math.abs(slAvgPrice - lossPrice);
+      slAvgEl.textContent = fmt(slAvgPrice) + ' USDT';
+      slAvgEl.classList.add('has-value');
+      slLossEl.textContent = fmt(lossAmt) + ' USDT';
+      slLossEl.classList.add('has-value');
+    } else {
+      slAvgEl.textContent = '—';
+      slAvgEl.classList.remove('has-value');
+      slLossEl.textContent = '—';
+      slLossEl.classList.remove('has-value');
+    }
+  }
+
+  function calcLiqPrice(avgPrice, leverage, isLong, mode, margin, totalQty) {
+    // Simplified liquidation price:
+    // Cross: Liq = avgPrice ± avgPrice/leverage  (ignores unrealized PnL)
+    // Isolated: Liq = avgPrice ± avgPrice * (1/leverage - maintenanceMargin)
+    const mmr = 0.005; // 0.5% maintenance margin rate (simplified)
+    if (isLong) {
+      return avgPrice * (1 - 1 / leverage + mmr);
+    } else {
+      return avgPrice * (1 + 1 / leverage - mmr);
+    }
+  }
+
+  function fmt(n) {
+    if (!isFinite(n) || isNaN(n)) return '—';
+    return n.toLocaleString('ko-KR', { maximumFractionDigits: 4 });
+  }
+</script>
+</body>
+</html>
